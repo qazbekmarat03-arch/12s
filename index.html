@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивті Векторлық Есептер</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" xintegrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" xintegrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" xintegrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f4f9;
+        }
+        .katex {
+            font-size: 1.1em !important;
+        }
+        .option-label {
+            transition: all 0.2s ease-in-out;
+        }
+        input[type="radio"]:checked + .option-label {
+            background-color: #e0e7ff;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-center mb-8 text-gray-700">Векторлық Математика Тесті</h1>
+
+        <div id="quiz-container" class="space-y-6">
+            <!-- Problems will be injected here -->
+        </div>
+
+        <div id="results-container" class="mt-8 text-center bg-white p-6 rounded-lg shadow-md" style="display: none;">
+             <!-- Results will be shown here -->
+        </div>
+
+        <div class="mt-8 flex justify-center space-x-4">
+             <button id="check-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-105">Тексеру</button>
+             <button id="retry-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-105" style="display: none;">Қайта тапсыру</button>
+        </div>
+    </div>
+
+    <script>
+    const problems = [
+        {
+            "id": 1,
+            "question": "$\\vec{a}(1;6)$, $\\vec{b}(-5;-7)$ болса, $\\vec{n}=2\\vec{a}+\\vec{b}$ векторын табыңыз",
+            "options": ["$(-3;5)$", "$(-4; -1)$", "$(7; 19)$", "$(3;-5)$"],
+            "answer": "$(-3;5)$",
+            "solution": "$\\vec{n} = 2(1;6) + (-5;-7) = (2;12) + (-5;-7) = (2-5; 12-7) = (-3;5)$"
+        },
+        {
+            "id": 2,
+            "question": "$\\vec{a}(1;4)$, $\\vec{b}(1;2)$, $\\vec{n}(7;2)$ болса, $\\vec{d}=3\\vec{a}-2\\vec{b}+\\vec{n}$ векторын табыңыз",
+            "options": ["$(8;10)$", "$(6; 14)$", "$(8; -10)$", "$(12; 10)$"],
+            "answer": "$(8;10)$",
+            "solution": "$\\vec{d} = 3(1;4) - 2(1;2) + (7;2) = (3;12) - (2;4) + (7;2) = (3-2+7; 12-4+2) = (8;10)$"
+        },
+        {
+            "id": 3,
+            "question": "$\\vec{m}(-1;-7)$, $\\vec{n}(-1;7)$, $\\vec{k}(1;7)$ болса, $\\vec{z}=\\vec{m}+3\\vec{n}-2\\vec{k}$ табыңыз",
+            "options": ["$(-6;0)$", "$(0; -42)$", "$(-4; 14)$", "$(6;0)$"],
+            "answer": "$(-6;0)$",
+            "solution": "$\\vec{z} = (-1;-7) + 3(-1;7) - 2(1;7) = (-1;-7) + (-3;21) - (2;14) = (-1-3-2; -7+21-14) = (-6;0)$"
+        },
+        {
+            "id": 4,
+            "question": "$\\vec{a}(0;-3)$, $\\vec{b}(1;1)$ болса, $\\vec{c}=-\\frac{1}{3}\\vec{a}+2\\vec{b}$ табыңыз",
+            "options": ["$(2;3)$", "$(2;1)$", "$(-2;-3)$", "$(2;-1)$"],
+            "answer": "$(2;3)$",
+            "solution": "$\\vec{c} = -\\frac{1}{3}(0;-3) + 2(1;1) = (0;1) + (2;2) = (2;3)$"
+        },
+        {
+            "id": 5,
+            "question": "$\\vec{a}(-1;0;2)$, $\\vec{b}(1;3;-2)$ болса, $\\frac{1}{2}\\vec{a}+3\\vec{b}$ векторының координаттарын табыңыз",
+            "options": ["$(2.5;9;-5)$", "$(3.5;9;-5)$", "$(2.5;-9;5)$", "$(-2.5;-9;-5)$"],
+            "answer": "$(2.5;9;-5)$",
+            "solution": "$\\frac{1}{2}(-1;0;2) + 3(1;3;-2) = (-0.5;0;1) + (3;9;-6) = (2.5;9;-5)$"
+        },
+        {
+            "id": 6,
+            "question": "$\\vec{a}(1;1)$ және $\\vec{b}(4;5)$ векторлары берілген. $|\\vec{b}-\\vec{a}|$ мәнін табыңыз",
+            "options": ["$5$", "$25$", "$\\sqrt{5}$", "$7$"],
+            "answer": "$5$",
+            "solution": "$\\vec{b}-\\vec{a} = (4-1; 5-1) = (3;4)$. $|\\vec{b}-\\vec{a}| = \\sqrt{3^2 + 4^2} = \\sqrt{9+16} = \\sqrt{25}=5$"
+        },
+        {
+            "id": 7,
+            "question": "Егер вектордың екі координатасы: $y=4; z=-3$ болса және абсолют мәні 5-ке тең болса, үшінші координатасын табыңыз",
+            "options": ["$0$", "$1$", "$2$", "$\\pm 1$"],
+            "answer": "$0$",
+            "solution": "$|\\vec{v}| = \\sqrt{x^2 + y^2 + z^2} = 5 \\Rightarrow \\sqrt{x^2 + 4^2 + (-3)^2} = 5 \\Rightarrow x^2 + 16 + 9 = 25 \\Rightarrow x^2 = 0 \\Rightarrow x=0$"
+        },
+        {
+            "id": 8,
+            "question": "$\\vec{a}=2\\vec{i}-5\\vec{j}$, $\\vec{b}=-3\\vec{i}+\\vec{j}$ векторлары берілген, онда $\\vec{a}+\\vec{b}$ ұзындығын табыңыз",
+            "options": ["$\\sqrt{17}$", "$17$", "$\\sqrt{15}$", "$5$"],
+            "answer": "$\\sqrt{17}$",
+            "solution": "$\\vec{a}+\\vec{b} = (2-3)\\vec{i} + (-5+1)\\vec{j} = -\\vec{i}-4\\vec{j}$. $|\\vec{a}+\\vec{b}| = \\sqrt{(-1)^2 + (-4)^2} = \\sqrt{1+16} = \\sqrt{17}$"
+        },
+        {
+            "id": 9,
+            "question": "$\\vec{a}(3;4;0)$ болса, $\\vec{a}$ векторына бағыттас бірлік вектордың координаттарын табыңыз",
+            "options": ["$(\\frac{3}{5}; \\frac{4}{5}; 0)$", "$(3;4;0)$", "$(\\frac{3}{25}; \\frac{4}{25}; 0)$", "$(0.5; 0.5; 0)$"],
+            "answer": "$(\\frac{3}{5}; \\frac{4}{5}; 0)$",
+            "solution": "$|\\vec{a}| = \\sqrt{3^2+4^2+0^2} = 5$. Бірлік вектор: $(\\frac{3}{5}; \\frac{4}{5}; 0)$"
+        },
+        {
+            "id": 10,
+            "question": "$\\vec{a}(-2;1;3)$, $\\vec{b}(0;1;-1)$ болса, $\\vec{c}=2\\vec{a}+\\vec{b}$ векторына бағыттас бірлік векторды табыңыз",
+            "options": ["$(-\\frac{2\\sqrt{2}}{5} ; \\frac{3\\sqrt{2}}{10} ; \\frac{\\sqrt{2}}{2})$", "$(-4;3;5)$", "$(-\\frac{4}{\\sqrt{50}} ; \\frac{3}{\\sqrt{50}} ; \\frac{5}{\\sqrt{50}})$", "$(-\\frac{4}{50} ; \\frac{3}{50} ; \\frac{5}{50})$"],
+            "answer": "$(-\\frac{4}{\\sqrt{50}} ; \\frac{3}{\\sqrt{50}} ; \\frac{5}{\\sqrt{50}})$",
+            "solution": "$\\vec{c}=2(-2;1;3)+(0;1;-1)=(-4;2;6)+(0;1;-1)=(-4;3;5)$. $|\\vec{c}|=\\sqrt{(-4)^2+3^2+5^2}=\\sqrt{16+9+25}=\\sqrt{50}=5\\sqrt{2}$. Бірлік вектор: $(-\\frac{4}{5\\sqrt{2}} ; \\frac{3}{5\\sqrt{2}} ; \\frac{5}{5\\sqrt{2}}) = (-\\frac{4}{\\sqrt{50}} ; \\frac{3}{\\sqrt{50}} ; \\frac{5}{\\sqrt{50}})$"
+        },
+        {
+            "id": 11,
+            "question": "$\\vec{a}(3;3)$, $\\vec{b}(3;-3)$ векторларының арасындағы бұрышты табыңыз",
+            "options": ["$90^\\circ$", "$0^\\circ$", "$45^\\circ$", "$180^\\circ$"],
+            "answer": "$90^\\circ$",
+            "solution": "$\\cos\\theta = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}| |\\vec{b}|} = \\frac{3(3)+3(-3)}{\\sqrt{3^2+3^2}\\sqrt{3^2+(-3)^2}} = \\frac{9-9}{\\sqrt{18}\\sqrt{18}} = 0 \\Rightarrow \\theta = 90^\\circ$"
+        },
+        {
+            "id": 12,
+            "question": "$\\vec{k}=\\sqrt{3}\\vec{a}+\\vec{b}$; $\\vec{m}=2\\vec{a}+2\\sqrt{3}\\vec{b}$ векторлары арасындағы бұрышты табыңыз, мұндағы $\\vec{a}$; $\\vec{b}$ бірлік векторлар және $\\vec{a} \\perp \\vec{b}$",
+            "options": ["$30^\\circ$", "$60^\\circ$", "$90^\\circ$", "$45^\\circ$"],
+            "answer": "$30^\\circ$",
+            "solution": "Есептің шартын $\\vec{a} \\perp \\vec{b}$ деп алайық, яғни $\\vec{a} \\cdot \\vec{b}=0$. $|\\vec{a}|=1, |\\vec{b}|=1$. $\\vec{k} \\cdot \\vec{m} = (\\sqrt{3}\\vec{a}+\\vec{b})(2\\vec{a}+2\\sqrt{3}\\vec{b}) = 2\\sqrt{3}|\\vec{a}|^2+6(\\vec{a}\\cdot\\vec{b})+2(\\vec{a}\\cdot\\vec{b})+2\\sqrt{3}|\\vec{b}|^2=2\\sqrt{3}+0+0+2\\sqrt{3}=4\\sqrt{3}$. $|\\vec{k}|^2=3|\\vec{a}|^2+|\\vec{b}|^2+2\\sqrt{3}(\\vec{a}\\cdot\\vec{b})=3+1+0=4 \\Rightarrow |\\vec{k}|=2$. $|\\vec{m}|^2=4|\\vec{a}|^2+12|\\vec{b}|^2+8\\sqrt{3}(\\vec{a}\\cdot\\vec{b})=4+12+0=16 \\Rightarrow |\\vec{m}|=4$. $\\cos\\theta = \\frac{4\\sqrt{3}}{2 \\cdot 4} = \\frac{\\sqrt{3}}{2} \\Rightarrow \\theta = 30^\\circ$."
+        },
+        {
+            "id": 13,
+            "question": "Егер вектордың координаталары $\\vec{a}(-8;4), \\vec{b}(1.5;3)$ болса, арасындағы бұрышты табыңыз",
+            "options": ["$90^\\circ$", "$0^\\circ$", "$60^\\circ$", "$45^\\circ$"],
+            "answer": "$90^\\circ$",
+            "solution": "$\\cos\\theta = \\frac{-8(1.5)+4(3)}{\\sqrt{(-8)^2+4^2}\\sqrt{1.5^2+3^2}} = \\frac{-12+12}{\\dots} = 0 \\Rightarrow \\theta = 90^\\circ$"
+        },
+        {
+            "id": 14,
+            "question": "$\\vec{a}(1;-2)$, $\\vec{b}(3;4)$ векторларының арасындағы бұрыштың тангенсін табыңыз",
+            "options": ["$-2$", "$2$", "$0.5$", "$-0.5$"],
+            "answer": "$-2$",
+            "solution": "$\\cos\\theta = \\frac{1(3)+(-2)(4)}{\\sqrt{1^2+(-2)^2}\\sqrt{3^2+4^2}} = \\frac{3-8}{\\sqrt{5}\\sqrt{25}} = \\frac{-5}{5\\sqrt{5}} = -\\frac{1}{\\sqrt{5}}$. $\\sin^2\\theta = 1 - \\cos^2\\theta = 1 - \\frac{1}{5} = \\frac{4}{5} \\Rightarrow \\sin\\theta=\\frac{2}{\\sqrt{5}}$ (бұрыш II ширекте). $\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta} = \\frac{2/\\sqrt{5}}{-1/\\sqrt{5}} = -2$"
+        },
+        {
+            "id": 15,
+            "question": "$A(0;0)$, $B(2;2)$, $C(5;-1)$ нүктелері берілген. $\\vec{AC}\\cdot\\vec{CB}$ векторларының скаляр көбейтіндісін табыңыз",
+            "options": ["$-18$", "$18$", "$12$", "$-12$"],
+            "answer": "$-18$",
+            "solution": "$\\vec{AC} = (5-0; -1-0) = (5;-1)$. $\\vec{CB} = (2-5; 2-(-1)) = (-3;3)$. $\\vec{AC}\\cdot\\vec{CB} = 5(-3) + (-1)(3) = -15-3=-18$"
+        },
+        {
+            "id": 16,
+            "question": "$A(1;1)$, $B(3;1)$, $C(2;2)$ нүктелері берілген. $\\vec{AB}$ және $\\vec{AC}$ векторларының арасындағы бұрышты табыңыз",
+            "options": ["$45^\\circ$", "$90^\\circ$", "$60^\\circ$", "$30^\\circ$"],
+            "answer": "$45^\\circ$",
+            "solution": "$\\vec{AB}=(3-1;1-1)=(2;0)$. $\\vec{AC}=(2-1;2-1)=(1;1)$. $\\cos\\theta = \\frac{2(1)+0(1)}{\\sqrt{2^2+0^2}\\sqrt{1^2+1^2}} = \\frac{2}{2\\sqrt{2}} = \\frac{1}{\\sqrt{2}} \\Rightarrow \\theta = 45^\\circ$"
+        },
+        {
+            "id": 17,
+            "question": "$A(-1;4)$, $B(3;1)$, $C(6;5)$ нүктелері берілген. $\\angle ABC$ бұрышын табыңыз",
+            "options": ["$90^\\circ$", "$45^\\circ$", "$60^\\circ$", "$120^\\circ$"],
+            "answer": "$90^\\circ$",
+            "solution": "$\\vec{BA} = (-1-3; 4-1)=(-4;3)$. $\\vec{BC} = (6-3; 5-1)=(3;4)$. $\\vec{BA} \\cdot \\vec{BC} = -4(3)+3(4)=0$. Скаляр көбейтінді нөлге тең, сондықтан векторлар перпендикуляр. $\\angle ABC = 90^\\circ = \\frac{\\pi}{2}$"
+        },
+        {
+            "id": 18,
+            "question": "$A(0;1)$, $B(\\sqrt{3};0)$, $C(0;3)$ нүктелері берілген. А төбесінің бұрышын табыңыз",
+            "options": ["$120^\\circ$", "$60^\\circ$", "$90^\\circ$", "$150^\\circ$"],
+            "answer": "$120^\\circ$",
+            "solution": "$\\vec{AB}=(\\sqrt{3}-0; 0-1)=(\\sqrt{3}; -1)$. $\\vec{AC}=(0-0; 3-1)=(0;2)$. $\\cos A = \\frac{\\vec{AB} \\cdot \\vec{AC}}{|\\vec{AB}| |\\vec{AC}|} = \\frac{\\sqrt{3}(0)+(-1)(2)}{\\sqrt{(\\sqrt{3})^2+(-1)^2}\\sqrt{0^2+2^2}} = \\frac{-2}{\\sqrt{4}\\sqrt{4}} = \\frac{-2}{4} = -\\frac{1}{2}$. $A = 120^\\circ$"
+        },
+        {
+            "id": 19,
+            "question": "$A(1;2)$, $B(2;3)$, $C(-1;4)$, $D(3;-2)$ нүктелері берілген. $\\vec{AB}\\cdot\\vec{CD}$ скаляр көбейтіндісін табыңыз",
+            "options": ["$-2$", "$2$", "$10$", "$-10$"],
+            "answer": "$-2$",
+            "solution": "$\\vec{AB}=(2-1; 3-2)=(1;1)$. $\\vec{CD}=(3-(-1); -2-4)=(4;-6)$. $\\vec{AB}\\cdot\\vec{CD} = 1(4)+1(-6) = 4-6=-2$"
+        },
+        {
+            "id": 20,
+            "question": "$A(1;2)$, $B(2;3)$, $C(-1;4)$ нүктелері төбелері болатын ABDC параллелогамның ауданын табыңыз",
+            "options": ["$4$", "$6$", "$8$", "$10$"],
+            "answer": "$4$",
+            "solution": "Параллелограммның ауданын $\\vec{AB}$ және $\\vec{AC}$ векторлары арқылы табамыз. $\\vec{AB}=(2-1; 3-2)=(1;1)$. $\\vec{AC}=(-1-1; 4-2)=(-2;2)$. Аудан: $S = |x_1y_2 - x_2y_1| = |1(2) - 1(-2)| = |2+2|=4$."
+        },
+        {
+            "id": 21,
+            "question": "$A(1;2)$, $B(2;3)$, $C(-1;4)$, $D(3;-2)$ нүктелері берілген. $(\\vec{CB}+\\vec{DA})(\\vec{BD}-\\vec{BC})$ скаляр көбейтіндісін табыңыз",
+            "options": ["$-14$", "$14$", "$-22$", "$22$"],
+            "answer": "$-14$",
+            "solution": "$\\vec{CB}=(2-(-1); 3-4)=(3;-1)$. $\\vec{DA}=(1-3; 2-(-2))=(-2;4)$. $\\vec{BD}=(3-2; -2-3)=(1;-5)$. $\\vec{BC}=(-3;1)$. $\\vec{CB}+\\vec{DA} = (3-2; -1+4)=(1;3)$. $\\vec{BD}-\\vec{BC} = (1-(-3); -5-1)=(4;-6)$. Көбейтінді: $1(4)+3(-6)=4-18=-14$."
+        },
+        {
+            "id": 22,
+            "question": "$\\vec{AB}$ және $\\vec{CD}$ векторлары өзара тең. $A(-2;5)$, $B(0;3)$, $D(7;10)$ болса, С нүктесінің координаталарын табыңыз",
+            "options": ["$(5;12)$", "$(9;8)$", "$(-5;-12)$", "$(5;-12)$"],
+            "answer": "$(5;12)$",
+            "solution": "$\\vec{AB}=(0-(-2); 3-5)=(2;-2)$. $\\vec{CD}=(7-x_C; 10-y_C)$. $2=7-x_C \\Rightarrow x_C=5$. $-2=10-y_C \\Rightarrow y_C=12$. $C(5;12)$"
+        },
+        {
+            "id": 23,
+            "question": "$A(14;-8;-1)$, $B(7;3;-1)$, $C(-6;4;-1)$ АВСД ромбысының төбелесі болса, ромбтың сүйір бұрышын есептеңіз",
+            "options": ["$\\arccos(3/5)$", "$60^\\circ$", "$53^\\circ$", "$\\arccos(4/5)$"],
+            "answer": "$\\arccos(3/5)$",
+            "solution": "$\\vec{BA}=(7;-11;0)$. $\\vec{BC}=(-13;1;0)$. $\\cos B = \\frac{7(-13)+(-11)(1)}{\\sqrt{7^2+(-11)^2}\\sqrt{(-13)^2+1^2}} = \\frac{-91-11}{\\sqrt{49+121}\\sqrt{169+1}}=\\frac{-102}{\\sqrt{170}\\sqrt{170}}=\\frac{-102}{170}=-\\frac{3}{5}$. Бұл B доғал бұрышы. Ромбтың ішкі бұрыштарының қосындысы $180^\\circ$, сондықтан сүйір бұрыш $\\alpha = 180^\\circ - \\angle B$. $\\cos(\\alpha) = \\cos(180^\\circ - B) = -\\cos(B) = 3/5$. Сүйір бұрыш: $\\alpha = \\arccos(\\frac{3}{5})$."
+        },
+        {
+            "id": 24,
+            "question": "$\\vec{a}(-1;5)$; $\\vec{b}(m;2)$ векторлары перпендикуляр болатындай, m-нің мәнін табыңыз",
+            "options": ["$10$", "$-10$", "$0.4$", "$-0.4$"],
+            "answer": "$10$",
+            "solution": "$\\vec{a} \\cdot \\vec{b} = 0 \\Rightarrow -1(m)+5(2)=0 \\Rightarrow -m+10=0 \\Rightarrow m=10$"
+        },
+        {
+            "id": 25,
+            "question": "$\\vec{a}(-1;5)$ $\\vec{b}(m;2)$ векторлары коллинеар болатындай, m-нің мәнін табыңыз",
+            "options": ["$-0.4$", "$0.4$", "$-2.5$", "$10$"],
+            "answer": "$-0.4$",
+            "solution": "$\\frac{-1}{m} = \\frac{5}{2} \\Rightarrow 5m=-2 \\Rightarrow m=-0.4$"
+        },
+        {
+            "id": 26,
+            "question": "$\\vec{a}(4;3)$: $\\vec{b}(m;2)$ векторлары перпендикуляр болатындай, m-нің мәнін табыңыз",
+            "options": ["$-1.5$", "$1.5$", "$8$", "$-8$"],
+            "answer": "$-1.5$",
+            "solution": "$4(m)+3(2)=0 \\Rightarrow 4m=-6 \\Rightarrow m=-1.5$"
+        },
+        {
+            "id": 27,
+            "question": "$\\vec{a}(4;3)$ $\\vec{b}(m;6)$ векторлары параллель болатындай, m-нің мәнін табыңыз",
+            "options": ["$8$", "$-8$", "$4.5$", "$-1.5$"],
+            "answer": "$8$",
+            "solution": "$\\frac{4}{m} = \\frac{3}{6} \\Rightarrow 3m=24 \\Rightarrow m=8$"
+        },
+        {
+            "id": 28,
+            "question": "$\\vec{a}(m+1;1;-1)$ , $\\vec{b}(m;-m;-2m+3)$ векторлары өзара перпендикуляр болатындай, m-нің мәндерінің қосындысын табыңыз",
+            "options": ["$-2$", "$2$", "$1$", "$-3$"],
+            "answer": "$-2$",
+            "solution": "$(m+1)m + 1(-m) -1(-2m+3) = 0 \\Rightarrow m^2+m-m+2m-3=0 \\Rightarrow m^2+2m-3=0$. Виет теоремасы бойынша $m_1+m_2 = -\\frac{b}{a} = -2$."
+        },
+        {
+            "id": 29,
+            "question": "$A(-2;-1;2)$, $B(4;-3;6)$, $C(-1;a-1;1)$, $D(-4;-1;a)$ болса, а-ның қандай мәндерінде $\\vec{AB}$ және $\\vec{CD}$ векторлары коллинеар болады?",
+            "options": ["$-1$", "$1$", "$0$", "$2$"],
+            "answer": "$-1$",
+            "solution": "$\\vec{AB}=(6;-2;4)$. $\\vec{CD}=(-3; -a; a-1)$. Коллинеарлық шарт: $\\frac{6}{-3} = \\frac{-2}{-a} = \\frac{4}{a-1}$. $-2 = \\frac{2}{a} \\Rightarrow -2a=2 \\Rightarrow a=-1$. Тексеру: $-2 = \\frac{4}{-1-1} = \\frac{4}{-2}=-2$. Демек $a=-1$."
+        },
+        {
+            "id": 30,
+            "question": "x және y-тің қандай мәндерінде $\\vec{a}(x;-2;5)$ және $\\vec{b}(1;y;-3)$ векторлары параллель болады?",
+            "options": ["$x = -5/3, y = 6/5$", "$x = 5/3, y = -6/5$", "$x = -5, y = 6$", "$x=1, y=1$"],
+            "answer": "$x = -5/3, y = 6/5$",
+            "solution": "$\\frac{x}{1} = \\frac{-2}{y} = \\frac{5}{-3}$. $x = -\\frac{5}{3}$. $\\frac{-2}{y}=-\\frac{5}{3} \\Rightarrow -5y=-6 \\Rightarrow y=\\frac{6}{5}$."
+        },
+        {
+            "id": 31,
+            "question": "$\\vec{a}=m\\vec{i}+3\\vec{j}+4\\vec{k}$ және $\\vec{b}=4\\vec{i}+m\\vec{j}-7\\vec{k}$ векторлары m-нің қандай мәнінде ортогональ болады?",
+            "options": ["$4$", "$-4$", "$7$", "$-7$"],
+            "answer": "$4$",
+            "solution": "$\\vec{a} \\cdot \\vec{b} = m(4)+3(m)+4(-7)=0 \\Rightarrow 4m+3m-28=0 \\Rightarrow 7m=28 \\Rightarrow m=4$."
+        },
+        {
+            "id": 32,
+            "question": "$\\vec{a}(1;1;0)$ векторының $O_z$ осімен арасындағы бұрышын табыңыз",
+            "options": ["$90^\\circ$", "$45^\\circ$", "$0^\\circ$", "$60^\\circ$"],
+            "answer": "$90^\\circ$",
+            "solution": "$O_z$ осінің бағыттаушы векторы $\\vec{k}(0;0;1)$. $\\cos\\gamma = \\frac{a_z}{|\\vec{a}|} = \\frac{0}{\\sqrt{1^2+1^2+0^2}}=0 \\Rightarrow \\gamma=90^\\circ$."
+        },
+        {
+            "id": 33,
+            "question": "$\\vec{m}(1;3;-5)$ векторының $O_y$ осьімен арасындағы бұрышын табыңыз",
+            "options": ["$\\arccos\\frac{3}{\\sqrt{35}}$", "$\\arccos\\frac{1}{\\sqrt{35}}$", "$\\arccos\\frac{-5}{\\sqrt{35}}$", "$90^\\circ$"],
+            "answer": "$\\arccos\\frac{3}{\\sqrt{35}}$",
+            "solution": "$\\cos\\beta = \\frac{m_y}{|\\vec{m}|} = \\frac{3}{\\sqrt{1^2+3^2+(-5)^2}} = \\frac{3}{\\sqrt{1+9+25}}=\\frac{3}{\\sqrt{35}}$. $\\beta=\\arccos\\frac{3}{\\sqrt{35}}$."
+        },
+        {
+            "id": 34,
+            "question": "$\\vec{m}(-1;2;-4)$ векторының $O_x$ осьімен арасындағы бұрышын табыңыз",
+            "options": ["$\\arccos(-\\frac{1}{\\sqrt{21}})$", "$\\arccos(\\frac{1}{\\sqrt{21}})$", "$\\arccos(\\frac{2}{\\sqrt{21}})$", "$90^\\circ$"],
+            "answer": "$\\arccos(-\\frac{1}{\\sqrt{21}})$",
+            "solution": "$\\cos\\alpha = \\frac{m_x}{|\\vec{m}|} = \\frac{-1}{\\sqrt{(-1)^2+2^2+(-4)^2}} = \\frac{-1}{\\sqrt{1+4+16}} = -\\frac{1}{\\sqrt{21}}$. Бұрыш доғал, $90^\\circ < \\alpha < 180^\\circ$. $\\alpha = \\arccos(-\\frac{1}{\\sqrt{21}})$."
+        },
+        {
+            "id": 35,
+            "question": "$\\vec{c}=\\vec{a}+\\vec{b}$, $|\\vec{a}|=5, |\\vec{b}|=3$ екендігі белгілі. $\\vec{a}$ және $\\vec{b}$ векторларының арасындағы бұрыш $60^\\circ$ тең. $|\\vec{c}|$ табыңыз",
+            "options": ["$7$", "$8$", "$\\sqrt{19}$", "$\\sqrt{34}$"],
+            "answer": "$7$",
+            "solution": "$|\\vec{c}|^2 = |\\vec{a}+\\vec{b}|^2 = |\\vec{a}|^2+|\\vec{b}|^2+2\\vec{a}\\cdot\\vec{b} = |\\vec{a}|^2+|\\vec{b}|^2+2|\\vec{a}||\\vec{b}|\\cos(60^\\circ) = 5^2+3^2+2(5)(3)(0.5) = 25+9+15=49$. $|\\vec{c}|=7$."
+        },
+        {
+            "id": 36,
+            "question": "$|\\vec{a}|=2\\sqrt{2}, |\\vec{b}|=4, \\angle(\\vec{a};\\vec{b})=135^\\circ$ болса, $|\\vec{a}+2\\vec{b}|$ табыңыз",
+            "options": ["$2\\sqrt{10}$", "$\\sqrt{104}$", "$6$", "$8$"],
+            "answer": "$2\\sqrt{10}$",
+            "solution": "$|\\vec{a}+2\\vec{b}|^2 = |\\vec{a}|^2+4|\\vec{b}|^2+4\\vec{a}\\cdot\\vec{b} = (2\\sqrt{2})^2+4(4^2)+4(2\\sqrt{2})(4)\\cos(135^\\circ) = 8+64+32\\sqrt{2}(-\\frac{\\sqrt{2}}{2}) = 72-32 = 40$. $|\\vec{a}+2\\vec{b}|=\\sqrt{40}=2\\sqrt{10}$."
+        },
+        {
+            "id": 37,
+            "question": "$|\\vec{a}|=3, |\\vec{b}|=2$ болса, $(\\vec{a}+\\vec{b})(\\vec{a}-\\vec{b})$ скаляр көбейтіндісін табыңыз",
+            "options": ["$5$", "$13$", "$1$", "Анықталмайды"],
+            "answer": "$5$",
+            "solution": "$(\\vec{a}+\\vec{b})\\cdot(\\vec{a}-\\vec{b}) = |\\vec{a}|^2 - |\\vec{b}|^2 = 3^2 - 2^2 = 9-4=5$."
+        },
+        {
+            "id": 38,
+            "question": "$|\\vec{a}|=3$, $\\vec{b}$ векторының $\\vec{a}$ векторына проекциясы 2-ге тең болса, $\\vec{a}$ және $\\vec{b}$ векторларының скаляр көбейтіндісін табыңыз",
+            "options": ["$6$", "$1.5$", "$5$", "$9$"],
+            "answer": "$6$",
+            "solution": "$\\text{пр}_{\\vec{a}}\\vec{b} = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}|} \\Rightarrow 2 = \\frac{\\vec{a} \\cdot \\vec{b}}{3} \\Rightarrow \\vec{a} \\cdot \\vec{b} = 6$."
+        },
+        {
+            "id": 39,
+            "question": "$|\\vec{a}|=4, |\\vec{b}|=5$, векторларының арасындағы бұрышы $60^\\circ$. $\\vec{b}$ векторының $\\vec{a}$ векторына проекциясын табыңыз",
+            "options": ["$2.5$", "$2$", "$4$", "$10$"],
+            "answer": "$2.5$",
+            "solution": "$\\text{пр}_{\\vec{a}}\\vec{b} = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}|} = \\frac{|\\vec{a}||\\vec{b}|\\cos(60^\\circ)}{|\\vec{a}|} = |\\vec{b}|\\cos(60^\\circ) = 5 \\cdot 0.5 = 2.5$."
+        },
+        {
+            "id": 40,
+            "question": "$\\vec{u}\\cdot\\vec{v}=12, |\\vec{u}|=3$ болса, $\\vec{v}$ векторының $\\vec{u}$ векторына проекциясын табыңыз",
+            "options": ["$4$", "$36$", "$9$", "$15$"],
+            "answer": "$4$",
+            "solution": "$\\text{пр}_{\\vec{u}}\\vec{v} = \\frac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}|} = \\frac{12}{3} = 4$."
+        },
+        {
+            "id": 41,
+            "question": "$\\vec{m}$ векторының $\\vec{n}$ векторына проекциясы -3, ал $|\\vec{n}|=4$. $\\vec{m} \\cdot \\vec{n}$ скаляр көбейтіндісін есептеңіз",
+            "options": ["$-12$", "$12$", "$-0.75$", "$7$"],
+            "answer": "$-12$",
+            "solution": "$\\text{пр}_{\\vec{n}}\\vec{m} = \\frac{\\vec{m} \\cdot \\vec{n}}{|\\vec{n}|} \\Rightarrow -3 = \\frac{\\vec{m} \\cdot \\vec{n}}{4} \\Rightarrow \\vec{m} \\cdot \\vec{n} = -12$."
+        },
+        {
+            "id": 42,
+            "question": "$|\\vec{a}|=\\sqrt{137}, |\\vec{a}+\\vec{b}|=20, |\\vec{a}-\\vec{b}|=18$ болса, $|\\vec{b}|$ векторының абсолют мәнін табыңыз",
+            "options": ["$15$", "$225$", "$\\sqrt{225}$", "$12$"],
+            "answer": "$15$",
+            "solution": "Параллелограмм ережесі: $|\\vec{a}+\\vec{b}|^2+|\\vec{a}-\\vec{b}|^2 = 2(|\\vec{a}|^2+|\\vec{b}|^2) \\Rightarrow 20^2+18^2 = 2(137+|\\vec{b}|^2) \\Rightarrow 400+324 = 274+2|\\vec{b}|^2 \\Rightarrow 724-274=2|\\vec{b}|^2 \\Rightarrow 450=2|\\vec{b}|^2 \\Rightarrow |\\vec{b}|^2=225 \\Rightarrow |\\vec{b}|=15$."
+        },
+        {
+            "id": 43,
+            "question": "$|\\vec{a}|=17, |\\vec{b}|=21, |\\vec{a}+\\vec{b}|=28$ болса, $|\\vec{a}-\\vec{b}|$ табыңыз",
+            "options": ["$26$", "$38$", "$676$", "$20$"],
+            "answer": "$26$",
+            "solution": "$|\\vec{a}+\\vec{b}|^2+|\\vec{a}-\\vec{b}|^2 = 2(|\\vec{a}|^2+|\\vec{b}|^2) \\Rightarrow 28^2+|\\vec{a}-\\vec{b}|^2 = 2(17^2+21^2) \\Rightarrow 784+|\\vec{a}-\\vec{b}|^2 = 2(289+441) = 2(730)=1460 \\Rightarrow |\\vec{a}-\\vec{b}|^2 = 1460-784 = 676 \\Rightarrow |\\vec{a}-\\vec{b}|=26$."
+        },
+        {
+            "id": 44,
+            "question": "$|\\vec{b}|=10, |\\vec{a}+\\vec{b}|=19, |\\vec{a}-\\vec{b}|=17$ болса, $|\\vec{a}|+|\\vec{b}|$ табыңыз",
+            "options": ["$25$", "$15$", "$5$", "$35$"],
+            "answer": "$25$",
+            "solution": "$19^2+17^2 = 2(|\\vec{a}|^2+10^2) \\Rightarrow 361+289 = 2|\\vec{a}|^2+200 \\Rightarrow 650-200=2|\\vec{a}|^2 \\Rightarrow 450=2|\\vec{a}|^2 \\Rightarrow |\\vec{a}|^2=225 \\Rightarrow |\\vec{a}|=15$. $|\\vec{a}|+|\\vec{b}|=15+10=25$."
+        },
+        {
+            "id": 45,
+            "question": "$|\\vec{a}|=\\sqrt{10}, |\\vec{b}|=\\sqrt{5}, |\\vec{a}+\\vec{b}|=5$ болса, $|\\vec{a}-\\vec{b}|$ табыңыз",
+            "options": ["$\\sqrt{5}$", "$5$", "$3$", "$\\sqrt{15}$"],
+            "answer": "$\\sqrt{5}$",
+            "solution": "$5^2+|\\vec{a}-\\vec{b}|^2=2((\\sqrt{10})^2+(\\sqrt{5})^2) \\Rightarrow 25+|\\vec{a}-\\vec{b}|^2=2(10+5)=30 \\Rightarrow |\\vec{a}-\\vec{b}|^2=5 \\Rightarrow |\\vec{a}-\\vec{b}|=\\sqrt{5}$."
+        },
+        {
+            "id": 46,
+            "question": "$|\\vec{a}|=3, |\\vec{a}+\\vec{b}|=18, |\\vec{a}-\\vec{b}|=12$ болса, $|\\vec{b}|$ табыңыз",
+            "options": ["$15$", "$6$", "$225$", "$30$"],
+            "answer": "$15$",
+            "solution": "$18^2+12^2=2(3^2+|\\vec{b}|^2) \\Rightarrow 324+144=2(9+|\\vec{b}|^2) \\Rightarrow 468=18+2|\\vec{b}|^2 \\Rightarrow 450=2|\\vec{b}|^2 \\Rightarrow |\\vec{b}|^2=225 \\Rightarrow |\\vec{b}|=15$."
+        },
+        {
+            "id": 47,
+            "question": "$\\vec{a}(1;4)$, $\\vec{b}(-3;2)$ векторлары берілген. $(\\vec{a}+\\lambda\\vec{b})$ векторы $\\vec{b}$ векторына перпендикуляр болатындай, $\\lambda$ мәнін табыңыз",
+            "options": ["$-5/13$", "$5/13$", "$13/5$", "$-13/5$"],
+            "answer": "$-5/13$",
+            "solution": "$(\\vec{a}+\\lambda\\vec{b}) \\cdot \\vec{b} = 0 \\Rightarrow \\vec{a}\\cdot\\vec{b} + \\lambda|\\vec{b}|^2 = 0$. $\\vec{a}\\cdot\\vec{b} = 1(-3)+4(2)=5$. $|\\vec{b}|^2=(-3)^2+2^2=13$. $5+\\lambda(13)=0 \\Rightarrow 13\\lambda=-5 \\Rightarrow \\lambda = -\\frac{5}{13}$."
+        },
+        {
+            "id": 48,
+            "question": "$|\\vec{a}|=2, |\\vec{b}|=5, \\angle(\\vec{a};\\vec{b})=120^\\circ$ болса, х-тің қандай мәндерінде $\\vec{p}=x\\vec{a}+17\\vec{b}$ және $\\vec{q}=3\\vec{a}-\\vec{b}$ векторлары перпендикуляр болады?",
+            "options": ["$40$", "$-40$", "$50$", "$-50$"],
+            "answer": "$40$",
+            "solution": "$\\vec{p}\\cdot\\vec{q}=0$. $(x\\vec{a}+17\\vec{b})(3\\vec{a}-\\vec{b})=3x|\\vec{a}|^2 - x(\\vec{a}\\cdot\\vec{b}) + 51(\\vec{a}\\cdot\\vec{b}) - 17|\\vec{b}|^2=0$. $\\vec{a}\\cdot\\vec{b}=2\\cdot5\\cos(120^\\circ)=-5$. $3x(4)+(51-x)(-5)-17(25)=0 \\Rightarrow 12x-255+5x-425=0 \\Rightarrow 17x=680 \\Rightarrow x=40$."
+        },
+        {
+            "id": 49,
+            "question": "$|\\vec{a}|=3, |\\vec{b}|=4, \\angle(\\vec{a};\\vec{b})=120^\\circ$ болса, $\\vec{a}-2\\vec{b}$ және $\\vec{b}$ векторларының арасындағы бұрышты табыңыз",
+            "options": ["$\\arccos(-\\frac{19}{2\\sqrt{97}})$", "$\\arccos(\\frac{19}{2\\sqrt{97}})$", "$180^\\circ$", "$90^\\circ$"],
+            "answer": "$\\arccos(-\\frac{19}{2\\sqrt{97}})$",
+            "solution": "$\\cos\\theta=\\frac{(\\vec{a}-2\\vec{b})\\cdot\\vec{b}}{|\\vec{a}-2\\vec{b}||\\vec{b}|}$. $\\vec{a}\\cdot\\vec{b}=3\\cdot4\\cos(120^\\circ)=-6$. $(\\vec{a}-2\\vec{b})\\cdot\\vec{b}=\\vec{a}\\cdot\\vec{b}-2|\\vec{b}|^2=-6-2(16)=-38$. $|\\vec{a}-2\\vec{b}|^2=|\\vec{a}|^2-4\\vec{a}\\cdot\\vec{b}+4|\\vec{b}|^2=9-4(-6)+4(16)=9+24+64=97$. $|\\vec{a}-2\\vec{b}|=\\sqrt{97}$. $\\cos\\theta=\\frac{-38}{4\\sqrt{97}}=-\\frac{19}{2\\sqrt{97}}$. $\\theta=\\arccos(-\\frac{19}{2\\sqrt{97}})$."
+        },
+        {
+            "id": 50,
+            "question": "$\\vec{a}(1;2;3)$ векторын $\\vec{n}(1;0;1)$, $\\vec{p}(0;1;1)$ векторлары арқылы жіктеңіз",
+            "options": ["$\\vec{a}=\\vec{n}+2\\vec{p}$", "$\\vec{a}=2\\vec{n}+\\vec{p}$", "$\\vec{a}=-\\vec{n}+2\\vec{p}$", "Жіктелмейді"],
+            "answer": "$\\vec{a}=\\vec{n}+2\\vec{p}$",
+            "solution": "$\\vec{a} = x\\vec{n}+y\\vec{p} \\Rightarrow (1;2;3)=x(1;0;1)+y(0;1;1)=(x; y; x+y)$. $x=1, y=2$. Тексеру: $x+y=1+2=3$. Демек, $\\vec{a}=\\vec{n}+2\\vec{p}$."
+        },
+        {
+            "id": 51,
+            "question": "$\\vec{a}(4;5)$ векторын $\\vec{n}(1;1)$, $\\vec{m}(2;1)$ векторлары арқылы жіктеңіз",
+            "options": ["$\\vec{a}=6\\vec{n}-\\vec{m}$", "$\\vec{a}=\\vec{n}+1.5\\vec{m}$", "$\\vec{a}=2\\vec{n}+\\vec{m}$", "$\\vec{a}=-6\\vec{n}+\\vec{m}$"],
+            "answer": "$\\vec{a}=6\\vec{n}-\\vec{m}$",
+            "solution": "$\\vec{a}=x\\vec{n}+y\\vec{m} \\Rightarrow (4;5)=x(1;1)+y(2;1)=(x+2y; x+y)$. $x+2y=4, x+y=5$. Екінші теңдеуден $x=5-y$. $5-y+2y=4 \\Rightarrow y=-1$. $x=5-(-1)=6$. $\\vec{a}=6\\vec{n}-\\vec{m}$."
+        },
+        {
+            "id": 52,
+            "question": "$\\vec{a}(3;-1)$ векторын $\\vec{n}(1;1)$, $\\vec{m}(0;1)$ векторлары арқылы жіктеңіз",
+            "options": ["$\\vec{a}=3\\vec{n}-4\\vec{m}$", "$\\vec{a}=3\\vec{n}+2\\vec{m}$", "$\\vec{a}=-3\\vec{n}+4\\vec{m}$", "$\\vec{a}=3\\vec{n}+4\\vec{m}$"],
+            "answer": "$\\vec{a}=3\\vec{n}-4\\vec{m}$",
+            "solution": "$\\vec{a}=x\\vec{n}+y\\vec{m} \\Rightarrow (3;-1)=x(1;1)+y(0;1)=(x; x+y)$. $x=3$. $x+y=-1 \\Rightarrow 3+y=-1 \\Rightarrow y=-4$. $\\vec{a}=3\\vec{n}-4\\vec{m}$."
+        },
+        {
+            "id": 53,
+            "question": "$|\\vec{a}|=1, |\\vec{b}|=2, |\\vec{c}|=3, \\angle(\\vec{b};\\vec{c})=60^\\circ, \\angle(\\vec{a};\\vec{b})=90^\\circ, \\angle(\\vec{a};\\vec{c})=120^\\circ$ болса, $\\vec{a}+\\vec{b}-\\vec{c}$ векторының ұзындығын табыңыз",
+            "options": ["$\\sqrt{11}$", "$11$", "$\\sqrt{23}$", "$\\sqrt{5}$"],
+            "answer": "$\\sqrt{11}$",
+            "solution": "$|\\vec{a}+\\vec{b}-\\vec{c}|^2 = |\\vec{a}|^2+|\\vec{b}|^2+|\\vec{c}|^2+2\\vec{a}\\cdot\\vec{b}-2\\vec{a}\\cdot\\vec{c}-2\\vec{b}\\cdot\\vec{c}$. $\\vec{a}\\cdot\\vec{b}=0$. $\\vec{a}\\cdot\\vec{c}=1\\cdot3\\cos(120^\\circ)=-1.5$. $\\vec{b}\\cdot\\vec{c}=2\\cdot3\\cos(60^\\circ)=3$. $|\\vec{a}+\\vec{b}-\\vec{c}|^2 = 1^2+2^2+3^2+2(0)-2(-1.5)-2(3)=1+4+9+0+3-6=11$. Ұзындығы $\\sqrt{11}$."
+        },
+        {
+            "id": 54,
+            "question": "$\\vec{a}(2;-3)$, $\\vec{b}(4;k)$ векторлары берілген. k-ның қандай мәндерінде арасындағы бұрышы сүйір болады?",
+            "options": ["$k < 8/3$", "$k > 8/3$", "$k = 8/3$", "$k < -8/3$"],
+            "answer": "$k < 8/3$",
+            "solution": "Сүйір бұрыш үшін скаляр көбейтінді оң болуы керек: $\\vec{a}\\cdot\\vec{b} > 0$. $2(4)+(-3)k > 0 \\Rightarrow 8-3k>0 \\Rightarrow 8>3k \\Rightarrow k < \\frac{8}{3}$."
+        },
+        {
+            "id": 55,
+            "question": "$\\vec{a}(2;-3)$, $\\vec{b}(4;k)$ векторлары доғал бұрыш жасауы үшін k-ның мәндерін табыңыз",
+            "options": ["$k > 8/3$", "$k < 8/3$", "$k = 8/3$", "$k > -8/3$"],
+            "answer": "$k > 8/3$",
+            "solution": "Доғал бұрыш үшін скаляр көбейтінді теріс болуы керек: $\\vec{a}\\cdot\\vec{b} < 0$. $8-3k<0 \\Rightarrow 8<3k \\Rightarrow k > \\frac{8}{3}$. $\\left(\\frac{8}{3}; +\\infty\\right)$."
+        },
+        {
+            "id": 56,
+            "question": "ABCD параллелограммында N нүктесі CD қабырғасының ортасы. $\\vec{AN}$ векторын $\\vec{AB}=\\vec{a}$ және $\\vec{AD}=\\vec{b}$ векторлары арқылы өрнектеңіз.",
+            "options": ["$\\vec{b} + \\frac{1}{2}\\vec{a}$", "$\\vec{a} + \\frac{1}{2}\\vec{b}$", "$\\vec{a} + \\vec{b}$", "$\\frac{1}{2}(\\vec{a} + \\vec{b})$"],
+            "answer": "$\\vec{b} + \\frac{1}{2}\\vec{a}$",
+            "solution": "$\\vec{AN} = \\vec{AD} + \\vec{DN}$. N - CD ортасы болғандықтан, $\\vec{DN}=\\frac{1}{2}\\vec{DC}$. Параллелограммда $\\vec{DC}=\\vec{AB}=\\vec{a}$. Сонда, $\\vec{DN}=\\frac{1}{2}\\vec{a}$. Осылайша, $\\vec{AN} = \\vec{AD} + \\frac{1}{2}\\vec{a} = \\vec{b} + \\frac{1}{2}\\vec{a}$."
+        },
+        {
+            "id": 57,
+            "question": "ABCD параллелограмы берілген. $\\vec{AC}+\\vec{BD}-2\\vec{AD}$ векторларының қосындысын табыңыз",
+            "options": ["$\\vec{0}$", "$2\\vec{AB}$", "$-2\\vec{AB}$", "$2\\vec{AD}$"],
+            "answer": "$\\vec{0}$",
+            "solution": "$\\vec{AC}=\\vec{AB}+\\vec{AD}$. $\\vec{BD}=\\vec{AD}-\\vec{AB}$. Қосынды: $(\\vec{AB}+\\vec{AD}) + (\\vec{AD}-\\vec{AB}) - 2\\vec{AD} = \\vec{AB}+\\vec{AD}+\\vec{AD}-\\vec{AB} - 2\\vec{AD} = 2\\vec{AD}-2\\vec{AD} = \\vec{0}$."
+        },
+        {
+            "id": 58,
+            "question": "Берілген суретке қарап, $\\vec{AB}+2\\vec{CD}$ мәнін табыңыз",
+            "image": "https://lh3.googleusercontent.com/d/1bNs5xmD9loZmT4y7XpUXnV_jUYP3ld2y",
+            "options": ["$(4,-2)$", "$(3,0)$", "$(2,-2)$", "$(4,0)$"],
+            "answer": "$(4,-2)$",
+            "solution": "1. Нүктелердің координаттарын пайдаланып, $\\vec{AB}$ және $\\vec{CD}$ векторларын табамыз: $\\vec{AB} = (x_B - x_A; y_B - y_A) = (-1 - (-3); 3 - 1) = (2;2)$. $\\vec{CD} = (x_D - x_C; y_D - y_C) = (5-4; -1-1) = (1;-2)$. 2. $\\vec{CD}$ векторын 2-ге көбейтеміз: $2\\vec{CD} = 2(1;-2) = (2;-4)$. 3. Векторларды қосамыз: $\\vec{AB}+2\\vec{CD}=(2;2)+(2;-4)=(2+2; 2-4)=(4;-2)$."
+        },
+        {
+            "id": 59,
+            "question": "Векторлардың арасындағы бұрышты табыңыз",
+            "image": "https://lh3.googleusercontent.com/d/1C9xcBJBT0PLBK4pwO2iZu-MSardl4o15",
+            "options": ["$180^\\circ$", "$90^\\circ$", "$0^\\circ$", "$45^\\circ$"],
+            "answer": "$180^\\circ$",
+            "solution": "**1-қадам:** Векторлардың скаляр көбейтіндісін табамыз: $\\vec{AB} \\cdot \\vec{CD} = (3)(-3) + (2)(-2) = -9 - 4 = -13$. **2-қадам:** Әр вектордың ұзындығын (модулін) табамыз: $|\\vec{AB}| = \\sqrt{3^2+2^2} = \\sqrt{9+4} = \\sqrt{13}$. $|\\vec{CD}| = \\sqrt{(-3)^2+(-2)^2} = \\sqrt{9+4} = \\sqrt{13}$. **3-қадам:** Бұрыштың косинусын формула бойынша есептейміз: $\\cos\\theta = \\frac{\\vec{AB} \\cdot \\vec{CD}}{|\\vec{AB}| |\\vec{CD}|} = \\frac{-13}{\\sqrt{13} \\cdot \\sqrt{13}} = \\frac{-13}{13} = -1$. **4-қадам:** Егер $\\cos\\theta = -1$ болса, онда бұрыш $\\theta = 180^\\circ$."
+        },
+        {
+            "id": 60,
+            "question": " Векторлардың скаляр көбейтіндісін табыңыз",
+            "image": "https://lh3.googleusercontent.com/d/19zTTMPVHLoTZlQnFb2_y-cjcl-3xDLUw",
+            "options": ["$-19$", "$19$", "$-23$", "$23$"],
+            "answer": "$-19$",
+            "solution": "Екі вектордың скаляр көбейтіндісін табу үшін олардың сәйкес координаттарының көбейтінділерінің қосындысын аламыз: $\\vec{AB}\\cdot\\vec{CD} = x_1x_2 + y_1y_2 = (3)(-7) + (2)(1) = -21 + 2 = -19$."
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+    const resultsContainer = document.getElementById('results-container');
+    const checkBtn = document.getElementById('check-btn');
+    const retryBtn = document.getElementById('retry-btn');
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function generateQuiz() {
+        quizContainer.innerHTML = '';
+        resultsContainer.style.display = 'none';
+        checkBtn.style.display = 'inline-block';
+        retryBtn.style.display = 'none';
+
+        problems.forEach((problem, index) => {
+            const problemDiv = document.createElement('div');
+            problemDiv.className = 'problem bg-white p-6 rounded-lg shadow-md';
+
+            let questionHTML = `<p class="text-lg font-semibold text-gray-800 mb-4"><span class="font-bold text-indigo-600">№${problem.id}.</span> ${problem.question}</p>`;
+            
+            if (problem.image) {
+                questionHTML += `<div class="my-4"><img src="${problem.image}" alt="Problem Diagram" class="max-w-xs mx-auto rounded-lg shadow-sm"></div>`;
+            }
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options-container space-y-3';
+            
+            const shuffledOptions = [...problem.options];
+            shuffleArray(shuffledOptions);
+
+            shuffledOptions.forEach(option => {
+                const optionId = `q${index}_${shuffledOptions.indexOf(option)}`;
+                optionsDiv.innerHTML += `
+                    <div>
+                        <input type="radio" id="${optionId}" name="question${index}" value="${option}" class="hidden">
+                        <label for="${optionId}" class="option-label block cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:bg-indigo-50 hover:border-indigo-400">
+                            <span>${option}</span>
+                        </label>
+                    </div>
+                `;
+            });
+            
+            problemDiv.innerHTML = questionHTML;
+            problemDiv.appendChild(optionsDiv);
+            
+            const solutionDiv = document.createElement('div');
+            solutionDiv.className = 'solution mt-4 p-4 bg-gray-50 border-l-4 border-indigo-400 rounded-r-lg hidden';
+            solutionDiv.innerHTML = `<p><span class="font-semibold text-gray-700">Шешімі:</span> ${problem.solution}</p>`;
+            problemDiv.appendChild(solutionDiv);
+
+            quizContainer.appendChild(problemDiv);
+        });
+        
+        renderMath();
+    }
+    
+    function checkAnswers() {
+        let score = 0;
+        const problemDivs = document.querySelectorAll('.problem');
+
+        problemDivs.forEach((problemDiv, index) => {
+            const problemData = problems[index];
+            const selectedOption = problemDiv.querySelector(`input[name="question${index}"]:checked`);
+            const solutionDiv = problemDiv.querySelector('.solution');
+            
+            solutionDiv.classList.remove('hidden');
+
+            const labels = problemDiv.querySelectorAll('.option-label');
+            labels.forEach(label => {
+                const input = document.getElementById(label.getAttribute('for'));
+                input.disabled = true; // Disable radio buttons after checking
+
+                if (input.value === problemData.answer) {
+                    label.classList.remove('border-gray-200', 'hover:bg-indigo-50', 'hover:border-indigo-400');
+                    label.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                }
+            });
+
+            if (selectedOption) {
+                const selectedLabel = problemDiv.querySelector(`label[for="${selectedOption.id}"]`);
+                if (selectedOption.value === problemData.answer) {
+                    score++;
+                } else {
+                    selectedLabel.classList.remove('border-gray-200', 'hover:bg-indigo-50', 'hover:border-indigo-400', 'bg-e0e7ff', 'border-6366f1');
+                    selectedLabel.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                }
+            }
+        });
+        
+        const percentage = ((score / problems.length) * 100).toFixed(2);
+        resultsContainer.innerHTML = `
+            <h2 class="text-2xl font-bold mb-2">Сіздің нәтижеңіз</h2>
+            <p class="text-xl">${problems.length} сұрақтың <span class="font-bold text-indigo-600">${score}</span> дұрыс.</p>
+            <p class="text-3xl font-bold text-green-600 mt-2">${percentage}%</p>
+        `;
+        resultsContainer.style.display = 'block';
+        checkBtn.style.display = 'none';
+        retryBtn.style.display = 'inline-block';
+        
+        renderMath();
+    }
+
+    function renderMath() {
+         renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false},
+                {left: '\\(', right: '\\)', display: false},
+                {left: '\\[', right: '\\]', display: true}
+            ],
+            throwOnError : false
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', generateQuiz);
+    checkBtn.addEventListener('click', checkAnswers);
+    retryBtn.addEventListener('click', generateQuiz);
+    </script>
+
+</body>
+</html>
+
+
+
+
